@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "ux-check/report@1"
+    },
+    "strategy": {"type":"string"},
+    "questions": {"type":"array","items":{"type":"object","required":["questionId","reason","requestedInput","memberIds","evidenceIds","remainingIds"]}},
+    "engineVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "runId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "parentRunId": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "inputs": {
+      "type": "object",
+      "required": [
+        "design",
+        "actual",
+        "scope",
+        "pairs",
+        "exceptions"
+      ]
+    },
+    "policy": {
+      "type": "object",
+      "required": [
+        "version",
+        "budget",
+        "matching",
+        "shift"
+      ]
+    },
+    "capabilities": {
+      "type": "object"
+    },
+    "comparison": {
+      "enum": [
+        "comparable",
+        "partial",
+        "not_comparable"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "differences",
+        "review",
+        "no_findings_in_scope",
+        "unknown"
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deviationGroups": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reviewGroups": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reviewMembers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unmatchedDesign": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "unmatchedActual": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "explained": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "coverageGaps": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "deviationGroups",
+        "reviewGroups",
+        "reviewMembers",
+        "unmatchedDesign",
+        "unmatchedActual",
+        "explained",
+        "coverageGaps"
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "common",
+        "gaps",
+        "raw",
+        "filtered",
+        "notes",
+        "ocr",
+        "exactEqual",
+        "bytesEqual"
+      ]
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "side",
+          "parent",
+          "box",
+          "local",
+          "source",
+          "quality",
+          "best",
+          "margin",
+          "matchId",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "design",
+          "actual",
+          "cost",
+          "evidenceIds"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "shifts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "scope",
+          "axis",
+          "delta",
+          "support",
+          "counter"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "measurements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "matchId",
+          "property",
+          "method",
+          "design",
+          "actualBox",
+          "expected",
+          "actual",
+          "delta",
+          "residual",
+          "unit",
+          "shifts",
+          "tolerance",
+          "reliable",
+          "evidenceIds",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "stableKey",
+          "kind",
+          "reason",
+          "status",
+          "measurementIds",
+          "evidenceIds",
+          "nextAction",
+          "groupId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "memberIds",
+          "basis",
+          "evidenceIds"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "exceptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "pairId",
+          "reason",
+          "approved"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "mode",
+          "design",
+          "actual",
+          "compared",
+          "files",
+          "sha256"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "retest": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "parentRunId",
+        "reportDigest",
+        "reasons",
+        "persisting",
+        "new",
+        "resolved",
+        "inconclusive"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "engineVersion",
+    "runId",
+    "parentRunId",
+    "at",
+    "inputs",
+    "policy",
+    "capabilities",
+    "comparison",
+    "outcome",
+    "counts",
+    "coverage",
+    "candidates",
+    "matches",
+    "shifts",
+    "measurements",
+    "findings",
+    "groups",
+    "exceptions",
+    "evidence",
+    "retest"
+  ]
+}

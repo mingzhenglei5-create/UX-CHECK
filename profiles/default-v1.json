@@ -1,0 +1,51 @@
+{
+  "version": "default-v1",
+  "source": "初始对照值，非通用标准；形状与预算为本版保守启发式",
+  "unit": "scale 相同且声明时逻辑单位，否则图像 px",
+  "operator": "abs(delta) > tolerance",
+  "raw": {
+    "threshold": 0.02,
+    "includeAA": true
+  },
+  "aux": {
+    "threshold": 0.1,
+    "includeAA": false
+  },
+  "x": 5,
+  "y": 5,
+  "width": 4,
+  "height": 4,
+  "gap": 6,
+  "fill": 22,
+  "revision": 2,
+  "fillSample": {
+    "minimumShare": 0.97,
+    "maximumSpread": 22,
+    "source": "高对比混色样点不可作为可靠实色；沿用填色通道容差"
+  },
+  "colorUnit": "稳定不透明实色填充 RGB 最大通道差",
+  "inactive": {
+    "foreground": 20,
+    "glyphHeight": 2.5,
+    "glyphWidth": "clamp(w*.045,5,9)",
+    "radius": 3,
+    "border": 1
+  },
+  "shift": {
+    "minimum": 3,
+    "spread": 4,
+    "majority": 0.5
+  },
+  "matching": {
+    "maxCost": 1.35,
+    "minMargin": 0.13
+  },
+  "budget": {
+    "objects": 180,
+    "regions": 80,
+    "pixels": 80000000,
+    "lines": 350000,
+    "ocr": 180,
+    "timeout": 1000
+  }
+}
