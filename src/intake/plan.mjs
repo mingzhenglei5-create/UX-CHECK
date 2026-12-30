@@ -35,6 +35,6 @@ export function plan(req){
   const single=req.assets.length===2&&!req.intent.includes('批量')
   steps.push({ids:g.map(x=>x.id),action:pair?(single?'single':'batch-manifest'):'待配对，请确认版本或缺侧'})
  }
- const intent=/复验/.test(req.intent)||req.assets.some(x=>x.kind==='parent')?'复验需核父档，尚未执行':/导出.*确认/.test(req.intent)?'尚未开放选择交付':'首检'
+ const intent=/复验/.test(req.intent)||req.assets.some(x=>x.kind==='parent')?'复验需核父档，尚未执行':/导出.*确认/.test(req.intent)?'请核对原报告和用户选中的交付请求':'首检'
  return {schema:'ux-check/plan@1',intent,steps}
 }

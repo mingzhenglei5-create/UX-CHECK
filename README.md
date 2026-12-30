@@ -1,8 +1,8 @@
 # UX Check · Experimental Preview / Alpha
 
-**[v0.1.0-alpha.5](https://github.com/mingzhenglei5-create/UX-CHECK/releases/tag/v0.1.0-alpha.5)** · [下载与更新](https://github.com/mingzhenglei5-create/UX-CHECK/releases) · [变更记录](CHANGELOG.md)
+**[v0.1.0-alpha.6](https://github.com/mingzhenglei5-create/UX-CHECK/releases/tag/v0.1.0-alpha.6)** · [下载与更新](https://github.com/mingzhenglei5-create/UX-CHECK/releases) · [变更记录](CHANGELOG.md)
 
-单组或批量均打开 index.html，按区域查看待核与补证，选中后拖动双图或切换差异图。请保留整个目录。尚不支持在新界面保存决定或选择交付；显式父报告复验和旧事件见下文。网址、平台链接、原生工程请先导出授权 PNG；无文档规则求值。读图由宿主提供，可能联网收费；独立宿主附件及真实业务效果未验证。
+单组或批量均打开 index.html，按区域查看待核与补证，选中后拖动双图或切换差异图。请保留整个目录。可保存复核记录、选择已确认项并通过本地命令生成分享页；显式父报告复验和旧事件见下文。网址、平台链接、原生工程请先导出授权 PNG；无文档规则求值。读图由宿主提供，可能联网收费；独立宿主附件及真实业务效果未验证。
 
 **批量检视** · 把 `设计稿/` 和 `开发截图/` 中的同页 PNG 取同名（如 `01.png`、`设置 页面.png`），将两个目录压成一个 ZIP。对已授权原件说：“帮我批量检视一下”。
 
@@ -16,15 +16,15 @@ UX Check 是本地检视工具，用来核对干净界面上的实色矩形、�
 
 ## 安装或更新
 
-Node.js 22 及以上。在原项目使用即可。下载 [Skill ZIP](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.5/ux-check-v0.1.0-alpha.5.zip) 和 [SHA-256](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.5/ux-check-v0.1.0-alpha.5.zip.sha256)，不要把安装包当作检视素材。以下在下载目录执行，ROOT 设为已有项目的绝对路径。更新前先关闭正在使用旧版的会话，将旧目录 `.agents/skills/ux-check` 移到技能目录外备份。安装拒绝覆盖；回退时移开新版并恢复备份。报告和素材无需移动。
+Node.js 22 及以上。在原项目使用即可。下载 [Skill ZIP](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.6/ux-check-v0.1.0-alpha.6.zip) 和 [SHA-256](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.6/ux-check-v0.1.0-alpha.6.zip.sha256)，不要把安装包当作检视素材。以下在下载目录执行，ROOT 设为已有项目的绝对路径。更新前先关闭正在使用旧版的会话，将旧目录 `.agents/skills/ux-check` 移到技能目录外备份。安装拒绝覆盖；回退时移开新版并恢复备份。报告和素材无需移动。
 
 ```sh
 (
   set -eu
   : "${ROOT:?请先设置 ROOT 为项目绝对路径}"
-  shasum -a 256 -c ux-check-v0.1.0-alpha.5.zip.sha256
+  shasum -a 256 -c ux-check-v0.1.0-alpha.6.zip.sha256
   SRC="$(mktemp -d)"
-  unzip -q ux-check-v0.1.0-alpha.5.zip -d "$SRC"
+  unzip -q ux-check-v0.1.0-alpha.6.zip -d "$SRC"
   node "$SRC/ux-check/scripts/copy.mjs" "$ROOT"
   cd "$ROOT/.agents/skills/ux-check"
   npm ci --ignore-scripts --no-audit --no-fund
@@ -93,3 +93,5 @@ node "$SKILL_DIR/scripts/run.mjs" --task "$CASE/recheck.json" --out "$OUT" --pre
 本地私有，分享前复核。宿主可能传输上下文或产生费用，本地引擎不联网不能保证宿主免费或离线。详见 [安全边界](SECURITY.md)。MingZheng Lei 有权对外许可的原创部分采用 [MIT](LICENSE)，不涵盖第三方作品、输入材料和用户数据。第三方依赖保留[原许可与署名](THIRD_PARTY_NOTICES.md)。private 仅防误发 npm。卸载时先核实路径和结果备份，只移除自己安装的独立 ux-check 目录，输入、报告及其他项目单独管理。
 
 R1b：批量 prepare 后、任何 attach 前执行 `node scripts/batch.mjs budget --state WORK/state.json --out NEW`。按私有 budget.json 的 scheduled.order 逐组预留并实际读全，original 为两张原图。退出 3 说明有缺口，查看 deferred 和 excluded。规划不是已读，未读取的保留未读；检查点仅冻结计划，不自动续读或重置预算。无可靠宿主回执时保留受限报告，不自动恢复。旧报告只读。
+
+R2：逐项确认、忽略、请求补证、记备注、撤销。保存复核记录后核实下载，在同源工作台载入；批量与单页不实时同步，分别保存。`node scripts/records.mjs reopen REPORT review.json NEW` 重建副本。选择已确认项后导出私有请求，`node scripts/records.mjs handoff REPORT private-request.json NEW` 生成物理裁片；先检查，仅分享 NEW 内 index.html。其余文件包含内部记录，禁止分享。过大、重叠或缺证据拒绝。仅接受本人可信生成的本版包。摘要不认证身份。

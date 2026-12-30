@@ -1,4 +1,4 @@
-export function viewer(){
+export function viewer(replayJournal,source,initial){
  const rows=JSON.parse(document.querySelector('#data').textContent)
  const $=id=>document.getElementById(id)
  const tabs=$('tabs'),body=$('body'),memo=new Map()
@@ -19,6 +19,86 @@ export function viewer(){
   for(const x of new Set(arr))el(n,'option',x).value=x
   n.value=value;n.onchange=()=>fn(n.value);return n
  }
+
+ const message=el($('review'),'span')
+ message.setAttribute('role','status')
+ let journal=initial,targets=replayJournal(rows,source,journal),dirty=false
+ const selection=new Set()
+ async function seal(v){
+  const bytes=new TextEncoder().encode(JSON.stringify(v))
+  const digest=await crypto.subtle.digest('SHA-256',bytes)
+  return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('')
+ }
+ async function download(v,file){
+  const digest=await seal(v)
+  v={...v,digest}
+  const u=URL.createObjectURL(new Blob([JSON.stringify(v)],{type:'application/json'}))
+  const a=el(document.body,'a');a.href=u;a.download=file;a.click();a.remove()
+  setTimeout(()=>URL.revokeObjectURL(u),1000)
+ }
+ btn($('review'),'保存复核记录',async()=>{
+  await download(journal,'review.json');message.textContent='已请求下载，请核对文件'
+  dirty=!confirm('确认复核记录已保存到磁盘？')
+  if(dirty)message.textContent='尚未确认保存'
+ })
+ const file=el($('review'),'input');file.type='file';file.hidden=true;file.accept='.json'
+ btn($('review'),'载入记录',()=>file.click())
+ file.onchange=async()=>{
+  try{
+   const f=file.files[0]
+   if(!f||f.size>1e6)throw Error()
+   const v=JSON.parse(new TextDecoder('utf8',{fatal:true}).decode(await f.arrayBuffer()))
+   const digest=v.digest;delete v.digest
+   if(await seal(v)!==digest)throw Error()
+   const next=replayJournal(rows,source,v)
+   if(JSON.stringify(v.events.slice(0,journal.events.length))!==JSON.stringify(journal.events))throw Error()
+   targets=next;journal=v;dirty=false;selection.clear();refresh();message.textContent='记录已恢复'
+  }catch{message.textContent='记录冲突或无效，保留当前状态'}
+  finally{file.value=''}
+ }
+ const send=btn($('review'),'导出已确认（0）',()=>{
+  const items=[...selection].map(k=>targets.get(k))
+  if(!items.length||!items.every(t=>t.state==='已确认问题'))return
+  if(confirm('仅生成以下交付请求，裁片可能含敏感信息。请本地生成后检查再分享：\n'+items.map(t=>t.row.name+' · '+t.x.component+' · '+t.x.property).join('\n'))){
+   download({schema:'ux-check/handoff@1',journal,selected:[...selection]},'private-request.json')
+   message.textContent='私有请求勿分享，请用本地 handoff 生成裁片'
+  }
+ })
+ function counts(){
+  send.textContent='导出已确认（'+selection.size+'）';send.disabled=!selection.size
+  for(const state of ['待核','需补信息'])$(state).textContent=state+' '+[...targets.values()].filter(t=>t.state===state).length
+  for(const [i,r] of rows.entries())if(r.dual){
+   const n=r.issues.filter(x=>status(x)==='待核').length
+   tabs.children[i].textContent=r.name+' · '+n+' 待核'+(r.unread.length?' · 未读 '+r.unread.length:!r.registered?' · 受限':'')
+  }
+ }
+ function status(x){return targets.get(x.instanceId).state}
+ function refresh(){counts();open(current)}
+ window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
+ function controls(parent,x){
+  const t=targets.get(x.instanceId)
+  const bar=el(parent,'div','','bar')
+  const input=el(bar,'input');input.placeholder='内部备注';input.maxLength=512;input.value=t.note
+  input.setAttribute('aria-label','内部备注')
+  function commit(action){
+   const event={id:crypto.randomUUID(),at:new Date().toISOString(),actor:'local',instance:x.instanceId,members:x.targets,evidence:x.evidenceIds,action,note:input.value,previous:t.last,undo:action==='undo'?t.history.at(-1)?.id:null}
+   const v={...journal,events:journal.events.concat(event)}
+   try{targets=replayJournal(rows,source,v)}catch{message.textContent='无法记录，请检查文本、目标和容量';return}
+   journal=v;dirty=true;selection.delete(x.instanceId)
+   message.textContent='尚未保存 · 旧交付需复查'
+   refresh()
+  }
+  for(const [key,title] of Object.entries({confirm:'确认问题',ignore:'忽略',request:'请求补证',note:'记备注',undo:'撤销'})){
+   const b=btn(bar,title,()=>commit(key))
+   b.disabled=key==='undo'?!t.history.length:key==='confirm'&&(!t.row.registered||x.state!=='待核'||!x.evidenceIds.length)
+  }
+  if(t.state==='已确认问题'&&t.last){
+   const label=el(bar,'label','纳入交付')
+   const cb=el(label,'input');cb.type='checkbox';cb.checked=selection.has(x.instanceId)
+   cb.onchange=()=>{if(cb.checked)selection.add(x.instanceId);else selection.delete(x.instanceId);counts()}
+  }
+ }
+
  let current,session
  const small=matchMedia('(max-width:767px)')
  function open(i,focus=false){
@@ -45,7 +125,7 @@ export function viewer(){
    if(small.matches)grid.classList.add('browse')
   }
   const prop=select(filters,'属性',['全部属性',...issues.map(x=>x.property)],s.prop,v=>filter('prop',v))
-  const state=select(filters,'状态',['全部状态',...issues.map(x=>x.state)],s.state,v=>filter('state',v))
+  const state=select(filters,'状态',['全部状态',...issues.map(status)],s.state,v=>filter('state',v))
   btn(filters,'清除',()=>{s.prop=prop.value='全部属性';filter('state',state.value='全部状态')})
   function draw(){
    const items=issues.filter(x=>(s.prop==='全部属性'||s.prop===x.property)&&(s.state==='全部状态'||s.state===x.state))
@@ -61,13 +141,14 @@ export function viewer(){
     const bar=el(right,'div','','bar')
     const back=btn(bar,'返回清单',()=>{grid.classList.add('browse');b.focus()},'back')
     const next=idx=>{pick(items[idx]);$('heading').focus({preventScroll:true});buttons[idx].scrollIntoView({block:'nearest'})}
-    el(bar,'strong',x.region+' · '+x.state,'grow')
+    el(bar,'strong',x.region+' · '+status(x),'grow')
     btn(bar,'上一项',()=>next(j-1)).disabled=!j
     btn(bar,'下一项',()=>next(j+1)).disabled=j===items.length-1
     const title=el(right,'h2',x.component+' · '+x.property);title.id='heading';title.tabIndex=-1
     el(right,'p',x.summary,'lead')
     el(right,'p',[x.impact,x.action].filter(Boolean).join(' '))
     if(small.matches&&document.activeElement===b)back.focus()
+    controls(right,x)
     compare(right,x,row,issues.indexOf(x)+1)
     const more=details(right,'依据与原始证据')
     el(more,'p',[x.source,x.basis,x.remaining].filter(Boolean).join(' · '))
@@ -80,7 +161,7 @@ export function viewer(){
     if(x.region!==region)el(list,'h3',region=x.region)
     const b=btn(list,'',()=>pick(x),'issue');buttons.push(b)
     el(b,'strong',x.component+' · '+x.property)
-    el(b,'span',x.summary,'short');el(b,'small',x.state)
+    el(b,'span',x.summary,'short');el(b,'small',status(x))
     b.onkeydown=e=>{
      const n=j+({ArrowDown:1,ArrowUp:-1}[e.key]??0)
      if(n!==j&&items[n]){e.preventDefault();pick(items[n],true)}
@@ -199,6 +280,7 @@ export function viewer(){
    if(Number.isInteger(k)){e.preventDefault();open((k+rows.length)%rows.length,true)}
   }
  })
+ counts()
  if(rows.length)open(Math.max(0,rows.findIndex(r=>r.issues?.some(x=>['待核','需补信息'].includes(x.state)))<0?rows.findIndex(r=>r.dual):rows.findIndex(r=>r.issues?.some(x=>['待核','需补信息'].includes(x.state)))))
  else el(body,'p','没有可检视页面，请查看输入记录。')
 }

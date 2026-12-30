@@ -1,3 +1,7 @@
+import {replayJournal} from '../review/journal.mjs'
+export function binding(rows){
+ return createHash('sha256').update(JSON.stringify(rows.map(r=>[r.name,r.run,r.source,r.plan,r.issues,r.proofs,r.registered]))).digest('hex')
+}
 import {createHash} from 'node:crypto'
 import {get} from './limits.mjs'
 
@@ -22,7 +26,7 @@ section,aside{min-width:0}.list{overflow:auto;height:calc(100dvh - 255px);min-he
 .short{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#475671;margin:4px 0}
 .issue small{color:#8a4706}.issue[aria-pressed=true]{background:#eef4ff;border-color:#6790d9}
 button,select,summary{cursor:pointer;font:inherit;min-height:40px;color:#1a4075}
-button,select{background:white;border:1px solid #c7d1df;border-radius:5px;padding:6px 10px;max-width:100%;font-size:14px}
+input{max-width:100%;padding:9px}button,select{background:white;border:1px solid #c7d1df;border-radius:5px;padding:6px 10px;max-width:100%;font-size:14px}
 button:hover{background:#f1f5fb}button:disabled{color:#65738a;cursor:default}
 :focus-visible{outline:3px solid #164cb5;outline-offset:-3px}
 h2{font-size:20px;margin:12px 0 4px}h3,small{color:#475671;font-size:14px}p,h3{margin:8px 0}
@@ -61,7 +65,7 @@ function fallback(r){
   r.issues.map(x=>'<p>'+esc([x.region,x.component,x.property,x.state,x.summary,x.action].join(' · '))+' '+x.evidenceIds.map(id=>a(r.links.raw+'#'+id,id)).join('')+'</p>').join('')+
   r.proofs.map(p=>'<p>'+esc(p.id)+' '+Object.entries(p.files).map(([k,f])=>a(r.prefix+f,{design:'设计稿',actual:'开发截图',diff:'差异图'}[k])).join('')+'</p>').join(''):'')
 }
-export function documentFor(rows,info='',trace=''){
+export function documentFor(rows,info='',trace='',initial=null){
  let pending=0,need=0,incomplete=0
  for(const r of rows){
   if(!r.dual){incomplete++;continue}
@@ -72,13 +76,16 @@ export function documentFor(rows,info='',trace=''){
   r.label=(n?n+' 待核':b?'需补信息':u?'未完成':r.issues.length?'查看记录':'已检范围无待核')+(u?' · 未读 '+u:'')
   r.note=r.note||(!r.registered?'两侧范围或状态不一致，仅并排参考':u?'助手未读 '+u+' 组证据，需逐项复核':'')
  }
- const script='('+viewer.toString()+')()'
+ const source=binding(rows)
+ const record=initial||{schema:'ux-check/decisions@1',source,events:[]}
+ replayJournal(rows,source,record)
+ const script='('+viewer.toString()+')('+replayJournal.toString()+',"'+source+'",'+JSON.stringify(record).replaceAll('<','\\u003c')+')'
  const digest=createHash('sha256').update(script).digest('base64')
  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; script-src 'sha256-`+digest+`'">
  <title>UX Check · 复核</title><style>`+css+`</style></head><body>
- <header><b>UX Check</b><strong>待核 `+pending+'</strong><span>需补信息 '+need+'</span><span>未完或异常 '+incomplete+' 页</span><details><summary>报告详情</summary>'+
- '<p>'+version+' · 实验预览 · 仅静态图像。助手观察与机器记录不等于人工验收。导出倍率未知时按原图像素参考。</p>'+esc(trace)+'</details></header>'+
+ <header><b>UX Check</b><strong id="待核">待核 `+pending+'</strong><span id="需补信息">需补信息 '+need+'</span><span>未完或异常 '+incomplete+' 页</span><details><summary>报告详情</summary>'+
+ '<p>'+version+' · 实验预览 · 仅静态图像。助手观察与机器记录不等于人工验收。导出倍率未知时按原图像素参考。</p>'+esc(trace)+'</details><div class="bar" id="review"></div></header>'+
  '<nav role="tablist" aria-label="页面" id="tabs"></nav><main role="tabpanel" id="body"></main><footer>'+info+
  '<noscript>脚本已禁用。可用原任务页和本地 review 命令复核。'+rows.map(fallback).join('')+'</noscript></footer>'+
  '<script type="application/json" id="data">'+JSON.stringify(rows).replaceAll('<','\\u003c')+'</script><script>'+script+'</script></body></html>'
