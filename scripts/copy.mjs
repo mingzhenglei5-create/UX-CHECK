@@ -19,6 +19,8 @@ const files=[
   "src/report/viewer.mjs",
   "src/intake/plan.mjs",
   "tests/request.test.mjs",
+  "src/batch/schedule.mjs",
+  "tests/schedule.test.mjs",
   "LICENSE",
   "scripts/present.mjs",
   "src/present/validate.mjs",

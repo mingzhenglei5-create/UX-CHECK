@@ -46,3 +46,5 @@ node "$D/scripts/batch.mjs" finalize --state "$BATCH_STATE" --out "$OUT"
 src/intake/plan.mjs 的 plan 使用 ux-check/request@1，intent 为请求，assets 是 ux-check/asset@1 数组；字段和短请求示例见 tests/request.test.mjs。只接收宿主核实的摘要、长度、能力、角色、版本和许可，不接触文件正文。规划不替代原解析器，散图仍经旧规则检查冲突，ZIP 与其他来源独立。设计平台须提供指定版本节点导出。只有图片时不测 CSS。参数不合法拒绝，未知身份不推算。旧档在原包查看。
 
 新索引内嵌 issues@1，助手卡与未归类任务子项分别投影，不凭空间相近合并，旧记录保留。机器说明、需补信息不计待核。不可比仅并排。图片原点与位移保留。数据与图片均私有。
+
+R1b：批量 prepare 后、任何 attach 前执行 `node scripts/batch.mjs budget --state WORK/state.json --out NEW`。按私有 budget.json 的 scheduled.order 逐组预留并实际读全，original 为两张原图。退出 3 说明有缺口，查看 deferred 和 excluded。规划不是已读，未读取的保留未读；检查点仅冻结计划，不自动续读或重置预算。无可靠宿主回执时保留受限报告，不自动恢复。旧报告只读。
