@@ -1,10 +1,10 @@
 # UX Check · Experimental Preview / Alpha
 
-**[v0.1.0-alpha.2](https://github.com/mingzhenglei5-create/UX-CHECK/releases/tag/v0.1.0-alpha.2)** · [下载与更新](https://github.com/mingzhenglei5-create/UX-CHECK/releases) · [变更记录](CHANGELOG.md)
+**[v0.1.0-alpha.3](https://github.com/mingzhenglei5-create/UX-CHECK/releases/tag/v0.1.0-alpha.3)** · [下载与更新](https://github.com/mingzhenglei5-create/UX-CHECK/releases) · [变更记录](CHANGELOG.md)
 
 **批量检视** · 把 `设计稿/` 和 `开发截图/` 中的同页 PNG 取同名（如 `01.png`、`设置 页面.png`），将两个目录压成一个 ZIP。对已授权原件说：“帮我批量检视一下”。
 
-本地 ZIP 路径可用，客户端 ZIP 附件和本轮新会话自动触发未验证。可改用明确本地路径或多图严格后缀；原两张角色明确的 PNG 仍按单组检视。成功打开总览和逐页双报告；缺图先看已完成页，补同名另一侧；拒包请用普通静态 PNG 重建单卷 ZIP。无权读图时只交机器包。没有人工决定均待核。详见[批量流程、状态和限额](references/batch.md)及[安全](SECURITY.md)。
+本地 ZIP 路径可用，客户端 ZIP 附件和本轮新会话自动触发未验证。可改用明确本地路径或多图严格后缀；原两张角色明确的 PNG 仍按单组检视。离线打开批量目录的 `index.html`，用页面标签切换并排三图，选待核项定位、点图放大，单页复核与原始报告仍可单独打开；缺图先看已完成页，补同名另一侧；拒包请用普通静态 PNG 重建单卷 ZIP。无权读图时只交机器包。没有人工决定均待核。详见[批量流程、状态和限额](references/batch.md)及[安全](SECURITY.md)。
 
 UX Check 是本地检视工具，用来核对干净界面上的实色矩形、细线、相邻间距与稳定填色。对照设计和实现的局部证据，并以显式父报告复验。不是全页质量评分。复杂纹理、文字、阴影、渐变、圆角、重叠、长页和重复对象可能失配或留下大量疑点；未验证真实节省工时。
 
@@ -14,15 +14,15 @@ UX Check 是本地检视工具，用来核对干净界面上的实色矩形、�
 
 ## 安装或更新
 
-Node.js 22 及以上。在原项目使用即可。下载 [Skill ZIP](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.2/ux-check-v0.1.0-alpha.2.zip) 和 [SHA-256](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.2/ux-check-v0.1.0-alpha.2.zip.sha256)，不要把安装包当作检视素材。以下在下载目录执行，ROOT 设为已有项目的绝对路径。更新前先关闭正在使用旧版的会话，将旧目录 `.agents/skills/ux-check` 移到技能目录外备份。安装拒绝覆盖；回退时移开新版并恢复备份。报告和素材无需移动。
+Node.js 22 及以上。在原项目使用即可。下载 [Skill ZIP](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.3/ux-check-v0.1.0-alpha.3.zip) 和 [SHA-256](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.3/ux-check-v0.1.0-alpha.3.zip.sha256)，不要把安装包当作检视素材。以下在下载目录执行，ROOT 设为已有项目的绝对路径。更新前先关闭正在使用旧版的会话，将旧目录 `.agents/skills/ux-check` 移到技能目录外备份。安装拒绝覆盖；回退时移开新版并恢复备份。报告和素材无需移动。
 
 ```sh
 (
   set -eu
   : "${ROOT:?请先设置 ROOT 为项目绝对路径}"
-  shasum -a 256 -c ux-check-v0.1.0-alpha.2.zip.sha256
+  shasum -a 256 -c ux-check-v0.1.0-alpha.3.zip.sha256
   SRC="$(mktemp -d)"
-  unzip -q ux-check-v0.1.0-alpha.2.zip -d "$SRC"
+  unzip -q ux-check-v0.1.0-alpha.3.zip -d "$SRC"
   node "$SRC/ux-check/scripts/copy.mjs" "$ROOT"
   cd "$ROOT/.agents/skills/ux-check"
   npm ci --ignore-scripts --no-audit --no-fund

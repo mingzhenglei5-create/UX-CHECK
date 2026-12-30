@@ -143,3 +143,36 @@ test('B02 strict manifest, alias conflict, explicit identity reuse, unsafe path'
   cli(2,'prepare','--manifest','bad'+i,'--out','rejected')
  }
 })
+
+test('W01 inert input and pinned offline script',async()=>{
+ const {render}=await import('../src/batch/workbench.mjs')
+ const {createHash}=await import('node:crypto')
+ const pageKey='</script><img src=x onerror=alert(1)>'
+ const html=render({rows:[{jobId:'0001',pageKey,status:'unpaired',reason:'NEED_ACTUAL'}],inputs:[],counts:{},totals:{}},root)
+ assert(!html.includes(pageKey))
+ const rows=JSON.parse(html.match(/id="data">(.+?)<\/script>/s)[1])
+ assert.equal(rows[0].name,pageKey)
+ assert.equal(rows[0].pending,'待核数未知')
+ const code=html.match(/<script>(.+?)<\/script>/s)[1]
+ assert(html.includes("script-src 'sha256-"+createHash('sha256').update(code).digest('base64')+"'"))
+ assert(!/innerHTML|fetch\(|eval\(|<img src=/.test(html))
+})
+
+test('W02 offline archive exposes real machine tasks, missing side and damaged PNG',()=>{
+ const bad=Buffer.from(image);bad[31]^=1
+ write(root+'/viewer',archive([['设计稿/00.png',image],...good,['设计稿/03.png',bad],['开发截图/03.png',image]]))
+ cli(3,'prepare','--zip','viewer','--out','pages')
+ cli(3,'finalize','--state','pages/state.json','--out','report')
+ const html=fs.readFileSync(root+'/report/index.html','utf8')
+ const view=JSON.parse(html.match(/id="data">(.+?)<\/script>/s)[1])
+ assert.equal(view.length,3)
+ assert(view.some(x=>x.note.includes('PNG')&&!x.dual))
+ assert(view.some(x=>x.note.includes('NEED_ACTUAL')&&!x.dual))
+ const page=view.find(x=>x.dual),dir=root+'/report/pages/'+page.id
+ const o=read(dir+'/observations.json')
+ assert.deepEqual(page.unread,o.unreadEvidenceIds)
+ assert.deepEqual(page.tasks.map(t=>t.taskId).sort(),o.unassignedTaskIds.sort())
+ assert.deepEqual(page.cards,[])
+ for(const link of Object.values(page.links))assert(fs.existsSync(root+'/report/'+link))
+ for(const p of page.proofs)for(const f of Object.values(p.files))assert(fs.existsSync(dir+'/'+f))
+})

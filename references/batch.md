@@ -34,3 +34,9 @@ node "$D/scripts/batch.mjs" finalize --state "$BATCH_STATE" --out "$OUT"
 - finalize 返回 ux-check/batch-summary@1；整体搬走 OUT，从 index.html 打开。batch.json 为 ux-check/batch-result@1；rows 内 jobId、runId 和原局部编号结合 batchId 定位。counts 五类互斥；totals 输入按条目、行按注册页、任务与观察按有效双报告合计，不是准确率。无产物用 null。每个 pages/编号 可整体单独搬移，index.html 中文、report.html 原始、tasks.html 索引；不要只拷贝 HTML。无有效入口先看原因，再按输入账补图。报告完整不表示设计通过。
 - 0 表示本步骤完整，3 有有效但受限结果（机器 present 正常为 3），均继续其他可做项。2 仅 stderr 脱敏错误，prepare 不得沿用旧状态，attach 只影响本页。拒包请用原静态图重新建标准 ZIP。缺 ZIP 依赖按锁重装，不降级全量解包。
 - 在安装目录运行 `npm run verify:batch`。生成原创验收 ZIP：先分别运行 `node "$D/examples/make-demo.mjs" --out "$ROOT/demo"` 和 `node "$D/examples/make-board.mjs" --out "$ROOT/board"`，再 `node "$D/tests/batch-fixtures.mjs" "$ROOT" "$ROOT/sample.zip"`。仅测试构造器，不参与生产读取。
+
+## 离线复核
+
+整目录保留，打开 index.html。默认显示首个有报告的页面；方向键、Home、End 切换，Tab 进入内容，回车选取观察或放大，Esc 关闭。缩放显示的是归档证据，并非额外采集。局部窗口沿用图像坐标，不做配准；观察编号标出所在区域，差异像素本身不是缺陷结论。脚本禁用时可用原双报告链接。
+
+待核数按助手观察统计，未归类机器任务单列，未读按证据编号统计，均不可相加推算缺陷数。查看图片不修改助手阅读记录。未生成报告的页显示待核数未知。

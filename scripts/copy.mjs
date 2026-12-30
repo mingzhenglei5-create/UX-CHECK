@@ -13,6 +13,7 @@ const files=[
   "tests/batch.test.mjs",
   "tests/batch-fixtures.mjs",
   "CONTRIBUTING.md",
+  "src/batch/workbench.mjs",
   "LICENSE",
   "scripts/present.mjs",
   "src/present/validate.mjs",
