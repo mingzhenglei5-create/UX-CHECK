@@ -1,37 +1,43 @@
 # UX Check · Experimental Preview / Alpha
 
-UX Check 是本地图像差异检测与 AI Agent 证据解读相结合的设计检视辅助工作流。给已授权且角色明确的两张 PNG，说“帮我检视一下”或显式 `$ux-check 帮我检视一下`。预期获得中文可视化复核报告 index.html 与原始检视报告 report.html。机器检测独立可用，助手需要宿主发现技能、执行工具并获准看图；无此能力仅交机器证据。没有自动验收或缺陷率结论。
+**[v0.1.0-alpha.2](https://github.com/mingzhenglei5-create/UX-CHECK/releases/tag/v0.1.0-alpha.2)** · [下载与更新](https://github.com/mingzhenglei5-create/UX-CHECK/releases) · [变更记录](CHANGELOG.md)
 
-工作流 v0.1.0-alpha.1 · [GitHub 预发布列表](https://github.com/mingzhenglei5-create/UX-CHECK/releases)。在 macOS 上使用 Codex CLI 0.180.0-alpha.5.1 的独立临时会话测试原创图：两种简短请求均触发双报告，显式调用同图未给修改项。曾出现助手把待核轮廓定性为错误的情况；调整回复要求后复测，仍须人工核实。不同宿主、版本和模型可能表现不同。下述脚本可独立执行。
+**批量检视** · 把 `设计稿/` 和 `开发截图/` 中的同页 PNG 取同名（如 `01.png`、`设置 页面.png`），将两个目录压成一个 ZIP。对已授权原件说：“帮我批量检视一下”。
 
-UX Check 是本地候选工具，用来核对干净界面上的实色矩形、细线、相邻间距与稳定填色。对照设计和实现的局部证据，并以显式父报告复验。不是全页质量评分。复杂纹理、文字、阴影、渐变、圆角、重叠、长页和重复对象可能失配或留下大量疑点；未验证真实节省工时。
+本地 ZIP 路径可用，客户端 ZIP 附件和本轮新会话自动触发未验证。可改用明确本地路径或多图严格后缀；原两张角色明确的 PNG 仍按单组检视。成功打开总览和逐页双报告；缺图先看已完成页，补同名另一侧；拒包请用普通静态 PNG 重建单卷 ZIP。无权读图时只交机器包。没有人工决定均待核。详见[批量流程、状态和限额](references/batch.md)及[安全](SECURITY.md)。
+
+UX Check 是本地检视工具，用来核对干净界面上的实色矩形、细线、相邻间距与稳定填色。对照设计和实现的局部证据，并以显式父报告复验。不是全页质量评分。复杂纹理、文字、阴影、渐变、圆角、重叠、长页和重复对象可能失配或留下大量疑点；未验证真实节省工时。
 
 仅静态 PNG，可选人工父区和内容例外；不支持网址、浏览器采集、真实 OCR、CSS 或 Token 证明、自动改码、联网模型。实测 macOS arm64、Node 24.18.0、npm 11.16.0。声明 Node ≥22，仅上述环境有运行记录。未验证其他宿主自动触发。
 
 独立检测内核 0.1.0-local.2（context-v2） 支持部分有曲边的胶囊控件。仅支持单一连通实色部分少于 131072 px 的胶囊；更大的色域不作曲边判定，需分区复核。端点位移已单列且精确解释的间距保留原数。独立纹理锚点只提供搜索原点，坐标不重写；背景复用、卡片换序或内容更换仍可能错配。优先检查位移及宽差，再逐一确认等价关系和剩余去向。可在原命令追加 `--trace local` 输出私有诊断，默认关闭。诊断与图像同级保护。受控场景改善不等于节省工时。
 
-## 复制安装与演示
+## 安装或更新
 
-从对应预发布页下载带锁资产 ux-check-v0.1.0-alpha.1.zip，设置 ARCHIVE 为本地 ZIP 路径、SHA256 为公布的校验值；不能用未经核实的副本。现从空项目根运行，SRC 指向本目录的绝对路径。白名单复制只创建新的项目级安装目录，拒绝覆盖；不要用 npm pack 代替带锁目录。首次安装可能连接 npm 注册表；完全离线需要已有可信缓存并使用 --offline。运行无需服务或密钥。
+Node.js 22 及以上。在原项目使用即可。下载 [Skill ZIP](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.2/ux-check-v0.1.0-alpha.2.zip) 和 [SHA-256](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.2/ux-check-v0.1.0-alpha.2.zip.sha256)，不要把安装包当作检视素材。以下在下载目录执行，ROOT 设为已有项目的绝对路径。更新前先关闭正在使用旧版的会话，将旧目录 `.agents/skills/ux-check` 移到技能目录外备份。安装拒绝覆盖；回退时移开新版并恢复备份。报告和素材无需移动。
+
+```sh
+(
+  set -eu
+  : "${ROOT:?请先设置 ROOT 为项目绝对路径}"
+  shasum -a 256 -c ux-check-v0.1.0-alpha.2.zip.sha256
+  SRC="$(mktemp -d)"
+  unzip -q ux-check-v0.1.0-alpha.2.zip -d "$SRC"
+  node "$SRC/ux-check/scripts/copy.mjs" "$ROOT"
+  cd "$ROOT/.agents/skills/ux-check"
+  npm ci --ignore-scripts --no-audit --no-fund
+)
+```
+
+重新打开 Codex 项目，提供授权本地 ZIP 路径，说 **`$ux-check 帮我批量检视一下`**。附件无法读取时，不要用预览代替原件。建议反馈宿主版本、入口、错误码及可公开的最小复现，勿上传私有报告。
+
+## 从源码安装与演示
+
+先核发布包 SHA-256，解压到新目录，设置 SRC 为解压后的 ux-check 绝对路径。以下示例仅供首次安装演示，已安装用户跳过复制步骤。依赖安装可能访问 npm，可信缓存齐备可给 npm ci 加 --offline。不覆盖已有安装。重启宿主后按本地项目授权启用。
 
 ```sh
 set -eu
 ROOT="$(pwd -P)"
-# 从预发布资产安装：先在空项目目录执行以下几行；本地源码安装则仅设置 SRC 并跳过下载。
-if [ -z "${SRC:-}" ]; then
-  BASE="https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.1"
-  FILE=ux-check-v0.1.0-alpha.1.zip
-  curl -fL "$BASE/$FILE" -o "$FILE"
-  curl -fL "$BASE/$FILE.sha256" -o "$FILE.sha256"
-  ARCHIVE="$ROOT/$FILE"
-  SHA256="$(cut -d ' ' -f1 "$FILE.sha256")"
-fi
-if [ -n "${ARCHIVE:-}" ]; then
-  test "$(shasum -a 256 "$ARCHIVE" | cut -d ' ' -f1)" = "$SHA256"
-  mkdir "$ROOT/source copy"
-  unzip "$ARCHIVE" -d "$ROOT/source copy"
-  SRC="$ROOT/source copy/ux-check"
-fi
 node "$SRC/scripts/copy.mjs" "$ROOT"
 SKILL_DIR="$ROOT/.agents/skills/ux-check"
 CASE="$ROOT/sample case"

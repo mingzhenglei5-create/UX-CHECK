@@ -2,6 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const files=[
+  "CHANGELOG.md",
+  "scripts/batch.mjs",
+  "src/batch/input.mjs",
+  "src/batch/zip.mjs",
+  "src/batch/limits.mjs",
+  "src/batch/overview.mjs",
+  "src/batch/runner.mjs",
+  "references/batch.md",
+  "tests/batch.test.mjs",
+  "tests/batch-fixtures.mjs",
+  "CONTRIBUTING.md",
   "LICENSE",
   "scripts/present.mjs",
   "src/present/validate.mjs",
