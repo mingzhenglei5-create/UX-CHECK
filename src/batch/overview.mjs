@@ -1,3 +1,4 @@
+import {version} from '../version.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import {fresh,inspect,bundle,load} from './runner.mjs'
@@ -56,7 +57,7 @@ export async function finalize(opt){
   totals.conflicts=rows.filter(r=>r.reason==='CONFLICT').length
   totals.missingSides=rows.filter(r=>['NEED_ACTUAL','NEED_DESIGN'].includes(r.reason)).length
   totals.stageErrors=rows.reduce((n,r)=>n+r.attempts.filter(a=>a.reason).length+Number(r.status==='failed'),0)
-  const b={schema:'ux-check/batch-result@1',version:'0.1.0-alpha.3',batchId,kind:s.source.kind,inputs,rows,counts,totals}
+  const b={schema:'ux-check/batch-result@1',version,batchId,kind:s.source.kind,inputs,rows,counts,totals}
   save(tmp+'/batch.json',b)
   const html=render(b,tmp)
   check(usage(tmp)+Buffer.byteLength(html)<=cap.deliver,'DISK')

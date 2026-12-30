@@ -1,0 +1,204 @@
+export function viewer(){
+ const rows=JSON.parse(document.querySelector('#data').textContent)
+ const $=id=>document.getElementById(id)
+ const tabs=$('tabs'),body=$('body'),memo=new Map()
+ function el(p,k,text='',cls=''){
+  const n=document.createElement(k)
+  n.textContent=text;n.className=cls;p.append(n)
+  return n
+ }
+ function btn(p,label,fn,cls=''){
+  const b=el(p,'button',label,cls);b.onclick=fn;return b
+ }
+ function details(p,label){
+  const n=el(p,'details');el(n,'summary',label);return n
+ }
+ function link(p,url,title){if(url)el(p,'a',title).href=url}
+ function select(p,label,arr,value,fn){
+  const n=el(p,'select');n.setAttribute('aria-label',label)
+  for(const x of new Set(arr))el(n,'option',x).value=x
+  n.value=value;n.onchange=()=>fn(n.value);return n
+ }
+ let current,session
+ const small=matchMedia('(max-width:767px)')
+ function open(i,focus=false){
+  if(session){session.scroll=$('list')?.scrollTop||0;session.top=scrollY}
+  current=i
+  const row=rows[i],t=tabs.children[i]
+  for(const a of tabs.children){a.tabIndex=a===t?0:-1;a.setAttribute('aria-selected',String(a===t))}
+  if(focus)t.focus()
+  if(focus)t.scrollIntoView({block:'nearest',inline:'nearest'})
+  body.replaceChildren();body.setAttribute('aria-labelledby',t.id)
+  const s=session=memo.get(i)||{prop:'全部属性',state:'全部状态',scroll:0,top:0}
+  memo.set(i,s)
+  if(row.note)el(body,'div',row.note.split(' · ')[0],'notice')
+  window.onresize=null
+  if(!row.dual)return
+  const {issues,coverage,links,proofs,registered}=row
+  const grid=el(body,'div','','grid')
+  const side=el(grid,'aside'),right=el(grid,'section')
+  const filters=el(side,'div','','bar')
+  const count=el(side,'p')
+  const list=el(side,'div','','list');list.id='list'
+  function filter(k,v){
+   s[k]=v;draw();list.scrollTop=0
+   if(small.matches)grid.classList.add('browse')
+  }
+  const prop=select(filters,'属性',['全部属性',...issues.map(x=>x.property)],s.prop,v=>filter('prop',v))
+  const state=select(filters,'状态',['全部状态',...issues.map(x=>x.state)],s.state,v=>filter('state',v))
+  btn(filters,'清除',()=>{s.prop=prop.value='全部属性';filter('state',state.value='全部状态')})
+  function draw(){
+   const items=issues.filter(x=>(s.prop==='全部属性'||s.prop===x.property)&&(s.state==='全部状态'||s.state===x.state))
+   list.replaceChildren();right.replaceChildren()
+   count.textContent='问题清单 · '+items.length+' / '+issues.length
+   const buttons=[]
+   function pick(x,keyboard=false){
+    s.id=x.id;grid.classList.remove('browse')
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(items[j]===x)))
+    const j=items.indexOf(x),b=buttons[j]
+    if(keyboard){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}
+    right.replaceChildren()
+    const bar=el(right,'div','','bar')
+    const back=btn(bar,'返回清单',()=>{grid.classList.add('browse');b.focus()},'back')
+    const next=idx=>{pick(items[idx]);$('heading').focus({preventScroll:true});buttons[idx].scrollIntoView({block:'nearest'})}
+    el(bar,'strong',x.region+' · '+x.state,'grow')
+    btn(bar,'上一项',()=>next(j-1)).disabled=!j
+    btn(bar,'下一项',()=>next(j+1)).disabled=j===items.length-1
+    const title=el(right,'h2',x.component+' · '+x.property);title.id='heading';title.tabIndex=-1
+    el(right,'p',x.summary,'lead')
+    el(right,'p',[x.impact,x.action].filter(Boolean).join(' '))
+    if(small.matches&&document.activeElement===b)back.focus()
+    compare(right,x,row,issues.indexOf(x)+1)
+    const more=details(right,'依据与原始证据')
+    el(more,'p',[x.source,x.basis,x.remaining].filter(Boolean).join(' · '))
+    el(more,'p','原图位置：设计 '+(x.design||'未知')+'　开发 '+(x.actual||'未知')+'　容差 '+(x.tolerance??'未知'))
+    el(more,'p',[...x.taskIds,...x.memberIds,...x.targets].join(' · '))
+    for(const id of x.evidenceIds)link(more,links.raw+'#'+id,id)
+   }
+   let region=''
+   for(const [j,x] of items.entries()){
+    if(x.region!==region)el(list,'h3',region=x.region)
+    const b=btn(list,'',()=>pick(x),'issue');buttons.push(b)
+    el(b,'strong',x.component+' · '+x.property)
+    el(b,'span',x.summary,'short');el(b,'small',x.state)
+    b.onkeydown=e=>{
+     const n=j+({ArrowDown:1,ArrowUp:-1}[e.key]??0)
+     if(n!==j&&items[n]){e.preventDefault();pick(items[n],true)}
+    }
+   }
+   if(items.length)pick(items.find(x=>x.id===s.id)||items.find(x=>x.state==='需补信息')||items.find(x=>x.state==='待核')||items[0])
+   else{
+    grid.classList.remove('browse')
+    btn(right,'返回清单',()=>{grid.classList.add('browse');prop.focus()},'back')
+    el(right,'h2',issues.length?'没有匹配项':!registered||coverage.unread?'检视未完成':'已检范围未发现待核项')
+    compare(right,{},row,0)
+   }
+   const detail=details(right,'页面记录与报告入口')
+   link(detail,links.review,'单页复核');link(detail,links.raw,'原始报告');link(detail,links.tasks,'任务页')
+   el(detail,'p',row.limits.join('；'))
+   el(detail,'p','已读 '+coverage.seen+' · 未读 '+coverage.unread+' · 未归类任务 '+coverage.unassigned+' · 覆盖缺口 '+coverage.gaps)
+   el(detail,'p',row.run+' · '+row.source+' · '+row.plan+' · 旧事件 '+row.previous)
+   for(const p of proofs){
+    const line=el(detail,'p',p.id+(row.unread.includes(p.id)?' 未读 ':' 已读 '))
+    for(const [k,f] of Object.entries(p.files))link(line,row.prefix+f,{design:'设计',actual:'开发',diff:'差图'}[k])
+   }
+  }
+  draw();list.scrollTop=s.scroll
+  if(focus)scrollTo(0,s.top)
+ }
+ function compare(parent,x,row,number){
+  const find=id=>row.proofs.find(p=>p.id===id)
+  const p=find(x.context)||find(row.overview[0])||find(x.evidenceIds?.[0])
+  if(!p)return el(parent,'p','无可用证据，请补图。')
+  const linked=row.registered&&row.overview.includes(p.id)
+  const bar=el(parent,'div','','bar')
+  el(bar,'small',!linked?'仅并排参考':row.inputs.design.scale?'同尺度':'原像素参考','grow')
+  window.onresize=null
+  if(!linked){
+   const strip=el(parent,'div','','strip')
+   for(const k of ['design','actual']){
+    const fig=el(strip,'div')
+    const title=k==='actual'?'开发截图':'设计稿'
+    if(p.files[k]){
+     link(fig,row.prefix+p.files[k],title)
+     const img=el(fig,'img','','ref');img.alt=title;img.src=row.prefix+p.files[k]
+     img.onerror=()=>el(fig,'p','图片不可读')
+    }else el(fig,'p',title+'缺失')
+   }
+   return
+  }
+  const boxes=[x.design,x.actual].filter(Boolean)
+  let mode='并排',markers=!!boxes.length,full=!markers
+  const local={zoom:1,x:0,y:0},whole={...local}
+  const active=()=>full?whole:local
+  if(markers){
+   const switcher=btn(bar,'全图',()=>{full=!full;switcher.textContent=full?'局部':'全图';paint()})
+   const toggle=btn(bar,'隐藏标注',()=>{markers=!markers;toggle.textContent=markers?'隐藏标注':'显示标注';paint()})
+  }
+  function zoom(factor){
+   const a=active();a.zoom=Math.max(.5,Math.min(16,a.zoom*factor));paint()
+  }
+  btn(bar,'缩小',()=>zoom(.5));btn(bar,'放大',()=>zoom(2))
+  btn(bar,'复位',()=>{Object.assign(active(),{zoom:1,x:0,y:0});paint()})
+  select(bar,'视图',['并排','设计稿','开发截图',...(p.files.diff?['差异图']:[])],mode,v=>{mode=v;mount()})
+  const strip=el(parent,'div','','strip');strip.tabIndex=0;strip.setAttribute('aria-label','对照图')
+  let panes=[],ratio=1,drag
+  function paint(){
+   if(!strip.isConnected||!panes.length)return
+   const scope=full?[p.design,p.actual]:boxes
+   const low=k=>Math.min(...scope.map(b=>b[k])),high=k=>Math.max(...scope.map(b=>b[k]+b[k+2]))
+   const pad=full?0:36,a=active()
+   const width=panes[0].node.clientWidth,height=panes[0].node.clientHeight
+   ratio=Math.min(width/(high(0)-low(0)+2*pad),height/(high(1)-low(1)+2*pad))*a.zoom
+   const dx=width/2-((high(0)+low(0))/2+a.x)*ratio,dy=height/2-((high(1)+low(1))/2+a.y)*ratio
+   function place(n,[l,t,w,h]){
+    Object.assign(n.style,{left:dx+l*ratio+'px',top:dy+t*ratio+'px',width:w*ratio+'px',height:h*ratio+'px'})
+   }
+   for(const {img,mark,k} of panes){
+    place(img,p[k]||p.design)
+    const target=x[k]||x.actual
+    mark.hidden=!markers||!target
+    if(!mark.hidden)place(mark,target)
+   }
+  }
+  function mount(){
+   strip.replaceChildren();panes=[]
+   for(const [k,label] of Object.entries({design:'设计稿',actual:'开发截图',diff:'差异图'})){
+    if(mode==='并排'?k==='diff':mode!==label)continue
+    const fig=el(strip,'div');el(fig,'h3',label)
+    const node=el(fig,'div','','pane'),img=el(node,'img'),mark=el(node,'div','','mark')
+    el(mark,'span',number);img.alt=label;img.draggable=false
+    img.onerror=()=>{if(img.isConnected){mark.remove();img.remove();el(node,'p','证据不可读，请重新取得','notice')}}
+    img.src=row.prefix+p.files[k];panes.push({img,node,k,mark})
+   }
+   paint()
+  }
+  strip.onwheel=e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();zoom(e.deltaY<0?1.25:.8)}
+  strip.onpointerdown=e=>{drag=[e.clientX,e.clientY];strip.setPointerCapture(e.pointerId)}
+  strip.onlostpointercapture=()=>drag=null
+  strip.onpointermove=e=>{
+   if(!drag||!ratio)return
+   active().x+=(drag[0]-e.clientX)/ratio;active().y+=(drag[1]-e.clientY)/ratio
+   drag=[e.clientX,e.clientY];paint()
+  }
+  strip.onkeydown=e=>{
+   if(['+','=','-'].includes(e.key))zoom(e.key==='-'?.5:2)
+   if(e.key.startsWith('Arrow')){
+    e.preventDefault()
+    active()[['ArrowUp','ArrowDown'].includes(e.key)?'y':'x']+=(['ArrowUp','ArrowLeft'].includes(e.key)?-30:30)/ratio;paint()
+   }
+  }
+  mount()
+  window.onresize=paint
+ }
+ rows.forEach((r,i)=>{
+  const t=btn(tabs,r.name+' · '+r.label,()=>open(i,true))
+  t.id='tab'+i;t.setAttribute('role','tab');t.setAttribute('aria-controls','body')
+  t.onkeydown=e=>{
+   const k={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:rows.length-1}[e.key]
+   if(Number.isInteger(k)){e.preventDefault();open((k+rows.length)%rows.length,true)}
+  }
+ })
+ if(rows.length)open(Math.max(0,rows.findIndex(r=>r.issues?.some(x=>['待核','需补信息'].includes(x.state)))<0?rows.findIndex(r=>r.dual):rows.findIndex(r=>r.issues?.some(x=>['待核','需补信息'].includes(x.state)))))
+ else el(body,'p','没有可检视页面，请查看输入记录。')
+}
