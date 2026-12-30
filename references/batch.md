@@ -50,3 +50,13 @@ src/intake/plan.mjs 的 plan 使用 ux-check/request@1，intent 为请求，asse
 R1b：批量 prepare 后、任何 attach 前执行 `node scripts/batch.mjs budget --state WORK/state.json --out NEW`。按私有 budget.json 的 scheduled.order 逐组预留并实际读全，original 为两张原图。退出 3 说明有缺口，查看 deferred 和 excluded。规划不是已读，未读取的保留未读；检查点仅冻结计划，不自动续读或重置预算。无可靠宿主回执时保留受限报告，不自动恢复。旧报告只读。
 
 R2：逐项确认、忽略、请求补证、记备注、撤销。保存复核记录后核实下载，在同源工作台载入；批量与单页不实时同步，分别保存。`node scripts/records.mjs reopen REPORT review.json NEW` 重建副本。选择已确认项后导出私有请求，`node scripts/records.mjs handoff REPORT private-request.json NEW` 生成物理裁片；先检查，仅分享 NEW 内 index.html。其余文件包含内部记录，禁止分享。过大、重叠或缺证据拒绝。仅接受本人可信生成的本版包。摘要不认证身份。
+
+R3：只对用户明确指定的上轮已确认项复验。每页先用 run 的 --previous 全页重测，随后 `node scripts/history.mjs OLD review.json map.json NEW`。映射示例见 references/batch.md。0 表示已生成，3 需补上下文，2 拒绝。打开独立子档 index.html。仅用户明确确认回到范围项时运行 `node scripts/close.mjs NEW closure.json NEW_DECISION`，历史不回写。
+
+map.json 示例（最多 20 页，child 是 map 同目录中实际 run 输出的 UUID 子目录名）。每个映射值代表人工核对的唯一组件实例和属性。original 和 updated 分别来自明确声明，不能为通过检查默认填值。缺失请用 null。子报告单独保留，原包与决定文件仅私下交接。
+
+```json
+{"schema":"ux-check/remap@1","pages":[{"page":"当前页面","run":"旧运行编号","child":"新运行编号","original":null,"updated":null,"components":{"旧问题完整实例编号":"hero.heading.width"}}]}
+```
+
+环境字段：project、locale、content、origin、viewport，使用已确认的简短标识。closure.json 包含 schema 为 ux-check/closure@1、digest 为本次 retest.json 原字节 SHA256、decisions 非空数组，每项包含 id 完整问题实例编号、action 为已解决、actor 匿名代号、at 为 UTC ISO 毫秒、reason 文字。仅输出独立 closure.json，复验页保留当时状态。

@@ -1,6 +1,6 @@
 # UX Check · Experimental Preview / Alpha
 
-**[v0.1.0-alpha.6](https://github.com/mingzhenglei5-create/UX-CHECK/releases/tag/v0.1.0-alpha.6)** · [下载与更新](https://github.com/mingzhenglei5-create/UX-CHECK/releases) · [变更记录](CHANGELOG.md)
+**[v0.1.0-alpha.7](https://github.com/mingzhenglei5-create/UX-CHECK/releases/tag/v0.1.0-alpha.7)** · [下载与更新](https://github.com/mingzhenglei5-create/UX-CHECK/releases) · [变更记录](CHANGELOG.md)
 
 单组或批量均打开 index.html，按区域查看待核与补证，选中后拖动双图或切换差异图。请保留整个目录。可保存复核记录、选择已确认项并通过本地命令生成分享页；显式父报告复验和旧事件见下文。网址、平台链接、原生工程请先导出授权 PNG；无文档规则求值。读图由宿主提供，可能联网收费；独立宿主附件及真实业务效果未验证。
 
@@ -16,15 +16,15 @@ UX Check 是本地检视工具，用来核对干净界面上的实色矩形、�
 
 ## 安装或更新
 
-Node.js 22 及以上。在原项目使用即可。下载 [Skill ZIP](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.6/ux-check-v0.1.0-alpha.6.zip) 和 [SHA-256](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.6/ux-check-v0.1.0-alpha.6.zip.sha256)，不要把安装包当作检视素材。以下在下载目录执行，ROOT 设为已有项目的绝对路径。更新前先关闭正在使用旧版的会话，将旧目录 `.agents/skills/ux-check` 移到技能目录外备份。安装拒绝覆盖；回退时移开新版并恢复备份。报告和素材无需移动。
+Node.js 22 及以上。在原项目使用即可。下载 [Skill ZIP](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.7/ux-check-v0.1.0-alpha.7.zip) 和 [SHA-256](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.7/ux-check-v0.1.0-alpha.7.zip.sha256)，不要把安装包当作检视素材。以下在下载目录执行，ROOT 设为已有项目的绝对路径。更新前先关闭正在使用旧版的会话，将旧目录 `.agents/skills/ux-check` 移到技能目录外备份。安装拒绝覆盖；回退时移开新版并恢复备份。报告和素材无需移动。
 
 ```sh
 (
   set -eu
   : "${ROOT:?请先设置 ROOT 为项目绝对路径}"
-  shasum -a 256 -c ux-check-v0.1.0-alpha.6.zip.sha256
+  shasum -a 256 -c ux-check-v0.1.0-alpha.7.zip.sha256
   SRC="$(mktemp -d)"
-  unzip -q ux-check-v0.1.0-alpha.6.zip -d "$SRC"
+  unzip -q ux-check-v0.1.0-alpha.7.zip -d "$SRC"
   node "$SRC/ux-check/scripts/copy.mjs" "$ROOT"
   cd "$ROOT/.agents/skills/ux-check"
   npm ci --ignore-scripts --no-audit --no-fund
@@ -95,3 +95,5 @@ node "$SKILL_DIR/scripts/run.mjs" --task "$CASE/recheck.json" --out "$OUT" --pre
 R1b：批量 prepare 后、任何 attach 前执行 `node scripts/batch.mjs budget --state WORK/state.json --out NEW`。按私有 budget.json 的 scheduled.order 逐组预留并实际读全，original 为两张原图。退出 3 说明有缺口，查看 deferred 和 excluded。规划不是已读，未读取的保留未读；检查点仅冻结计划，不自动续读或重置预算。无可靠宿主回执时保留受限报告，不自动恢复。旧报告只读。
 
 R2：逐项确认、忽略、请求补证、记备注、撤销。保存复核记录后核实下载，在同源工作台载入；批量与单页不实时同步，分别保存。`node scripts/records.mjs reopen REPORT review.json NEW` 重建副本。选择已确认项后导出私有请求，`node scripts/records.mjs handoff REPORT private-request.json NEW` 生成物理裁片；先检查，仅分享 NEW 内 index.html。其余文件包含内部记录，禁止分享。过大、重叠或缺证据拒绝。仅接受本人可信生成的本版包。摘要不认证身份。
+
+R3：只对用户明确指定的上轮已确认项复验。每页先用 run 的 --previous 全页重测，随后 `node scripts/history.mjs OLD review.json map.json NEW`。映射示例见 references/batch.md。0 表示已生成，3 需补上下文，2 拒绝。打开独立子档 index.html。仅用户明确确认回到范围项时运行 `node scripts/close.mjs NEW closure.json NEW_DECISION`，历史不回写。
