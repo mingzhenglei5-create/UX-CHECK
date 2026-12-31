@@ -23,3 +23,5 @@ R1b：批量 prepare 后、任何 attach 前执行 `node scripts/batch.mjs budge
 R2：逐项确认、忽略、请求补证、记备注、撤销。保存复核记录后核实下载，在同源工作台载入；批量与单页不实时同步，分别保存。`node scripts/records.mjs reopen REPORT review.json NEW` 重建副本。选择已确认项后导出私有请求，`node scripts/records.mjs handoff REPORT private-request.json NEW` 生成物理裁片；先检查，仅分享 NEW 内 index.html。其余文件包含内部记录，禁止分享。过大、重叠或缺证据拒绝。仅接受本人可信生成的本版包。摘要不认证身份。
 
 R3：只对用户明确指定的上轮已确认项复验。每页先用 run 的 --previous 全页重测，随后 `node scripts/history.mjs OLD review.json map.json NEW`。映射示例见 references/batch.md。0 表示已生成，3 需补上下文，2 拒绝。打开独立子档 index.html。仅用户明确确认回到范围项时运行 `node scripts/close.mjs NEW closure.json NEW_DECISION`，历史不回写。
+
+R4：仅限内置原创离线样本。新增已批准 JSON 规则、12 组视口采集、清单复核、选项交付与复验。外部 URL 关闭，未验证真实业务效果。

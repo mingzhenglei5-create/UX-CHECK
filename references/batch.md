@@ -60,3 +60,5 @@ map.json 示例（最多 20 页，child 是 map 同目录中实际 run 输出的
 ```
 
 环境字段：project、locale、content、origin、viewport，使用已确认的简短标识。closure.json 包含 schema 为 ux-check/closure@1、digest 为本次 retest.json 原字节 SHA256、decisions 非空数组，每项包含 id 完整问题实例编号、action 为已解决、actor 匿名代号、at 为 UTC ISO 毫秒、reason 文字。仅输出独立 closure.json，复验页保留当时状态。
+
+R4：仅限内置原创离线样本。新增已批准 JSON 规则、12 组视口采集、清单复核、选项交付与复验。外部 URL 关闭，未验证真实业务效果。

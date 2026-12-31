@@ -154,7 +154,7 @@ export function viewer(replayJournal,source,initial){
     el(more,'p',[x.source,x.basis,x.remaining].filter(Boolean).join(' · '))
     el(more,'p','原图位置：设计 '+(x.design||'未知')+'　开发 '+(x.actual||'未知')+'　容差 '+(x.tolerance??'未知'))
     el(more,'p',[...x.taskIds,...x.memberIds,...x.targets].join(' · '))
-    for(const id of x.evidenceIds)link(more,links.raw+'#'+id,id)
+    for(const id of x.evidenceIds)link(more,row.runtime?row.image:links.raw+'#'+id,id)
    }
    let region=''
    for(const [j,x] of items.entries()){
@@ -188,6 +188,24 @@ export function viewer(replayJournal,source,initial){
   if(focus)scrollTo(0,s.top)
  }
  function compare(parent,x,row,number){
+  if(row.runtime){
+   const r=x.result,old=row.comparisons?.[x.id]
+   if(old)el(parent,'strong',old.status)
+   if(r)el(parent,'p',[r.section,r.quote].filter(Boolean).join(' · '))
+   const strip=el(parent,'div','','strip')
+   for(const [title,url] of [['修前',old?.before],['实景',row.image]])if(url){
+    const fig=el(strip,'div')
+    link(fig,url,title)
+    const pane=el(fig,'div')
+    pane.style.position='relative'
+    const img=el(pane,'img','','ref');img.src=url;img.alt=title
+    if(title==='实景'&&r?.box){
+     const mark=el(pane,'div','','mark')
+     img.onload=()=>r.box.forEach((n,i)=>mark.style[['left','top','width','height'][i]]=n*row.dpr*100/(i%2?img.naturalHeight:img.naturalWidth)+'%')
+    }
+   }
+   return
+  }
   const find=id=>row.proofs.find(p=>p.id===id)
   const p=find(x.context)||find(row.overview[0])||find(x.evidenceIds?.[0])
   if(!p)return el(parent,'p','无可用证据，请补图。')

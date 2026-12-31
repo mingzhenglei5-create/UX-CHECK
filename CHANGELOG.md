@@ -1,5 +1,9 @@
 # UX Check 变更记录
 
+## v0.1.0-alpha.8
+
+R4：仅限内置原创离线样本。新增已批准 JSON 规则、12 组视口采集、清单复核、选项交付与复验。外部 URL 关闭，未验证真实业务效果。
+
 ## v0.1.0-alpha.7
 
 R3：只对用户明确指定的上轮已确认项复验。每页先用 run 的 --previous 全页重测，随后 `node scripts/history.mjs OLD review.json map.json NEW`。映射示例见 references/batch.md。0 表示已生成，3 需补上下文，2 拒绝。打开独立子档 index.html。仅用户明确确认回到范围项时运行 `node scripts/close.mjs NEW closure.json NEW_DECISION`，历史不回写。

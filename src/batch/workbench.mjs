@@ -85,7 +85,7 @@ export function documentFor(rows,info='',trace='',initial=null){
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; script-src 'sha256-`+digest+`'">
  <title>UX Check · 复核</title><style>`+css+`</style></head><body>
  <header><b>UX Check</b><strong id="待核">待核 `+pending+'</strong><span id="需补信息">需补信息 '+need+'</span><span>未完或异常 '+incomplete+' 页</span><details><summary>报告详情</summary>'+
- '<p>'+version+' · 实验预览 · 仅静态图像。助手观察与机器记录不等于人工验收。导出倍率未知时按原图像素参考。</p>'+esc(trace)+'</details><div class="bar" id="review"></div></header>'+
+ '<p>'+version+' · 实验预览 · ' + (rows[0]?.runtime?'受控运行样本。':'仅静态图像。') + '助手观察与机器记录不等于人工验收。导出倍率未知时按原图像素参考。</p>'+esc(trace)+'</details><div class="bar" id="review"></div></header>'+
  '<nav role="tablist" aria-label="页面" id="tabs"></nav><main role="tabpanel" id="body"></main><footer>'+info+
  '<noscript>脚本已禁用。可用原任务页和本地 review 命令复核。'+rows.map(fallback).join('')+'</noscript></footer>'+
  '<script type="application/json" id="data">'+JSON.stringify(rows).replaceAll('<','\\u003c')+'</script><script>'+script+'</script></body></html>'
