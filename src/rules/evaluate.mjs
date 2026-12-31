@@ -1,5 +1,5 @@
 import {check,object,bound,hash,plain} from '../batch/limits.mjs'
-const units={fontSize:'css-px',fontWeight:'number',width:'css-px',height:'css-px',gap:'css-px',columns:'count',overflowX:'boolean',visible:'boolean',color:'srgb'}
+const units={lineHeight:'css-px',letterSpacing:'css-px',radius:'css-px',lines:'count',left:'css-px',fontStack:'stack',fontSize:'css-px',fontWeight:'number',width:'css-px',height:'css-px',gap:'css-px',columns:'count',overflowX:'boolean',visible:'boolean',color:'srgb'}
 const key=x=>typeof x==='string'&&/^[A-Za-z0-9_.-]{1,80}$/.test(x)
 export function evaluate(spec,frame){
  object(spec,'schema revision page state theme rules')
@@ -11,15 +11,15 @@ export function evaluate(spec,frame){
  }
  const digest=hash(JSON.stringify(spec))
  return spec.rules.map((r,i)=>{
-  const out={schema:'ux-check/result@1',revision:spec.revision,source:digest,index:i,actual:null,caseId:frame.id,version:1,environment:frame.id,ruleId:i,operator:'eq'}
+  const out={schema:'ux-check/result@1',revision:spec.revision,source:digest,index:i,actual:null,caseId:frame.id,version:2,environment:frame.id,ruleId:i,operator:'eq'}
   const end=(status,reason)=>({...out,status,reason})
   try{
    object(r,'id component property min max expected tolerance unit section quote approved')
    check(key(r.id)&&key(r.component)&&Object.hasOwn(units,r.property)&&r.unit===units[r.property])
    check(key(r.section)&&typeof r.quote==='string'&&plain(r.quote)&&r.quote.trim()&&r.quote.length<=500&&r.approved===true)
    check(Number.isInteger(r.min)&&Number.isInteger(r.max)&&r.min>=0&&r.min<r.max)
-   const numeric=!['srgb','boolean'].includes(r.unit)
-   const value=x=>numeric?Number.isFinite(x):r.unit==='boolean'?typeof x==='boolean':typeof x==='string'&&/^#[0-9a-f]{6}$/.test(x)
+   const numeric=!['srgb','boolean','stack'].includes(r.unit)
+   const value=x=>numeric?Number.isFinite(x):r.unit==='stack'?['system-ui','serif'].includes(x):r.unit==='boolean'?typeof x==='boolean':typeof x==='string'&&/^#[0-9a-f]{6}$/.test(x)
    check(value(r.expected)&&Number.isFinite(r.tolerance)&&r.tolerance>=0&&(numeric||r.tolerance===0))
    Object.assign(out,{rule:r.id,component:r.component,property:r.property,unit:r.unit,expected:r.expected,tolerance:r.tolerance,operator:'eq',section:r.section,quote:r.quote,ruleId:r.id,rawUnit:r.unit})
    if(!frame.authorized||!frame.executed)return end('未执行','缺授权或采集失败')

@@ -1,0 +1,6 @@
+- title.lineHeight = 32 css-px ±0 [0,2000)
+- title.letterSpacing = 1 css-px ±0 [0,2000)
+- title.lines = 1 count ±0 [0,2000)
+- badge.radius = 6 css-px ±0 [0,2000)
+- badge.left = 0 css-px ±0 [0,2000)
+- title.fontStack = system-ui stack ±0 [0,2000)

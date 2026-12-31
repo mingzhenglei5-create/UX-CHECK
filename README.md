@@ -1,6 +1,6 @@
 # UX Check · Experimental Preview / Alpha
 
-**[v0.1.0-alpha.8](https://github.com/mingzhenglei5-create/UX-CHECK/releases/tag/v0.1.0-alpha.8)** · [下载与更新](https://github.com/mingzhenglei5-create/UX-CHECK/releases) · [变更记录](CHANGELOG.md)
+**[v0.1.0-alpha.9](https://github.com/mingzhenglei5-create/UX-CHECK/releases/tag/v0.1.0-alpha.9)** · [下载与更新](https://github.com/mingzhenglei5-create/UX-CHECK/releases) · [变更记录](CHANGELOG.md)
 
 单组或批量均打开 index.html，按区域查看待核与补证，选中后拖动双图或切换差异图。请保留整个目录。可保存复核记录、选择已确认项并通过本地命令生成分享页；显式父报告复验和旧事件见下文。网址、平台链接、原生工程请先导出授权 PNG；仅内置样本可执行结构化规则。读图由宿主提供，可能联网收费；独立宿主附件及真实业务效果未验证。
 
@@ -16,15 +16,15 @@ UX Check 是本地检视工具，用来核对干净界面上的实色矩形、�
 
 ## 安装或更新
 
-Node.js 22 及以上。在原项目使用即可。下载 [Skill ZIP](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.8/ux-check-v0.1.0-alpha.8.zip) 和 [SHA-256](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.8/ux-check-v0.1.0-alpha.8.zip.sha256)，不要把安装包当作检视素材。以下在下载目录执行，ROOT 设为已有项目的绝对路径。更新前先关闭正在使用旧版的会话，将旧目录 `.agents/skills/ux-check` 移到技能目录外备份。安装拒绝覆盖；回退时移开新版并恢复备份。报告和素材无需移动。
+Node.js 22 及以上。在原项目使用即可。下载 [Skill ZIP](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.9/ux-check-v0.1.0-alpha.9.zip) 和 [SHA-256](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.9/ux-check-v0.1.0-alpha.9.zip.sha256)，不要把安装包当作检视素材。以下在下载目录执行，ROOT 设为已有项目的绝对路径。更新前先关闭正在使用旧版的会话，将旧目录 `.agents/skills/ux-check` 移到技能目录外备份。安装拒绝覆盖；回退时移开新版并恢复备份。报告和素材无需移动。
 
 ```sh
 (
   set -eu
   : "${ROOT:?请先设置 ROOT 为项目绝对路径}"
-  shasum -a 256 -c ux-check-v0.1.0-alpha.8.zip.sha256
+  shasum -a 256 -c ux-check-v0.1.0-alpha.9.zip.sha256
   SRC="$(mktemp -d)"
-  unzip -q ux-check-v0.1.0-alpha.8.zip -d "$SRC"
+  unzip -q ux-check-v0.1.0-alpha.9.zip -d "$SRC"
   node "$SRC/ux-check/scripts/copy.mjs" "$ROOT"
   cd "$ROOT/.agents/skills/ux-check"
   npm ci --ignore-scripts --no-audit --no-fund
@@ -101,3 +101,5 @@ R3：只对用户明确指定的上轮已确认项复验。每页先用 run 的 
 R4：仅限内置原创离线样本。新增已批准 JSON 规则、12 组视口采集、清单复核、选项交付与复验。外部 URL 关闭，未验证真实业务效果。
 
 见[运行步骤](references/runtime.md)。
+
+R5：纯文本与 Markdown 模板逐行候选、摘要绑定确认、ready / sale 独立矩阵、行高、字距、行数、左边缘、等值圆角与 CSS 单项字体栈。仅内置样本；实际字体回退、外部网址与业务效果未验证。
