@@ -61,7 +61,7 @@ export function render(b,tmp){
 function fallback(r){
  const a=(url,label)=>'<a href="'+esc(url)+'">'+esc(label)+'</a>'
  return '<h2>'+esc(r.name+' · '+r.label)+'</h2>'+esc(r.note)+(r.dual?
-  a(r.links.raw,'原始报告')+a(r.links.tasks,'任务页')+(r.prefix?a(r.links.review,'单页复核'):'')+
+  a(r.links.raw,'原始报告')+(r.links.tasks?a(r.links.tasks,'任务页'):'')+(r.image?a(r.image,'查看截图'):'')+(r.prefix?a(r.links.review,'单页复核'):'')+
   r.issues.map(x=>'<p>'+esc([x.region,x.component,x.property,x.state,x.summary,x.action].join(' · '))+' '+x.evidenceIds.map(id=>a(r.links.raw+'#'+id,id)).join('')+'</p>').join('')+
   r.proofs.map(p=>'<p>'+esc(p.id)+' '+Object.entries(p.files).map(([k,f])=>a(r.prefix+f,{design:'设计稿',actual:'开发截图',diff:'差异图'}[k])).join('')+'</p>').join(''):'')
 }
@@ -84,8 +84,8 @@ export function documentFor(rows,info='',trace='',initial=null){
  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; script-src 'sha256-`+digest+`'">
  <title>UX Check · 复核</title><style>`+css+`</style></head><body>
- <header><b>UX Check</b><strong id="待核">待核 `+pending+'</strong><span id="需补信息">需补信息 '+need+'</span><span>未完或异常 '+incomplete+' 页</span><details><summary>报告详情</summary>'+
- '<p>'+version+' · 实验预览 · ' + (rows[0]?.runtime?'受控运行样本。':'仅静态图像。') + '助手观察与机器记录不等于人工验收。导出倍率未知时按原图像素参考。</p>'+esc(trace)+'</details><div class="bar" id="review"></div></header>'+
+ <header><b>UX Check</b><strong id="待核">待核 `+pending+'</strong><span id="需补信息">需补信息 '+need+'</span><span id="incomplete">未完或异常 '+incomplete+' 页</span><details><summary>报告详情</summary>'+
+ '<p>'+version+' · 实验预览 · ' + (rows[0]?.local?'本地规范与截图。':rows[0]?.runtime?'受控运行样本。':'仅静态图像。') + '助手观察与机器记录不等于人工验收。导出倍率未知时按原图像素参考。</p>'+esc(trace)+'</details><div class="bar" id="review"></div></header>'+
  '<nav role="tablist" aria-label="页面" id="tabs"></nav><main role="tabpanel" id="body"></main><footer>'+info+
  '<noscript>脚本已禁用。可用原任务页和本地 review 命令复核。'+rows.map(fallback).join('')+'</noscript></footer>'+
  '<script type="application/json" id="data">'+JSON.stringify(rows).replaceAll('<','\\u003c')+'</script><script>'+script+'</script></body></html>'

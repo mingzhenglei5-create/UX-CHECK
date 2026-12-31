@@ -20,7 +20,7 @@ export function project(run){
     targets:[instanceId],taskIds:[],memberIds:[],actual:r.box,tolerance:r.tolerance,evidenceIds:known?[id]:[],result:r}
   })
   const gaps=issues.filter(x=>x.state==='需补信息').length
-  return {run:id,runtime:true,name:width+' × 900 @'+dpr,source,plan:digest(run.spec),dual:true,registered:true,
+  return {run:id,runtime:true,size:[width*dpr,900*dpr],name:width+' × 900 @'+dpr,source,plan:digest(run.spec),dual:true,registered:true,
    links:{raw:'results.json'},coverage:{seen:0,unread:0,unassigned:0,gaps},unread:[],limits:['原创离线样本，CSS 规则不等于光学效果'],previous:0,
    issues,proofs:[],image:frame.image?id+'.png':null,dpr,note:gaps?gaps+' 项待补证，未完成全部检视':''}
  })

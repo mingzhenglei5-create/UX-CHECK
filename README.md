@@ -1,6 +1,8 @@
 # UX Check · Experimental Preview / Alpha
 
-**[v0.1.0-alpha.9](https://github.com/mingzhenglei5-create/UX-CHECK/releases/tag/v0.1.0-alpha.9)** · [下载与更新](https://github.com/mingzhenglei5-create/UX-CHECK/releases) · [变更记录](CHANGELOG.md)
+**[v0.1.0-alpha.10](https://github.com/mingzhenglei5-create/UX-CHECK/releases/tag/v0.1.0-alpha.10)** · [下载与更新](https://github.com/mingzhenglei5-create/UX-CHECK/releases) · [变更记录](CHANGELOG.md)
+
+**设计师快速使用**：提供自己的中文 TXT、Markdown 或条款 JSON，说“按这份规范检视首页”。可附获准的开发 PNG；只有明确画面范围、尺度和组件对应关系时才测独立实色矩形。无需写 JSON。看 index.html 与 results.json。缺证据保留待补，保存记录后随整包保留。详见[离线规范流程](references/runtime.md)。不访问用户网址或本地预览。
 
 单组或批量均打开 index.html，按区域查看待核与补证，选中后拖动双图或切换差异图。请保留整个目录。可保存复核记录、选择已确认项并通过本地命令生成分享页；显式父报告复验和旧事件见下文。网址、平台链接、原生工程请先导出授权 PNG；仅内置样本可执行结构化规则。读图由宿主提供，可能联网收费；独立宿主附件及真实业务效果未验证。
 
@@ -10,21 +12,21 @@
 
 UX Check 是本地检视工具，用来核对干净界面上的实色矩形、细线、相邻间距与稳定填色。对照设计和实现的局部证据，并以显式父报告复验。不是全页质量评分。复杂纹理、文字、阴影、渐变、圆角、重叠、长页和重复对象可能失配或留下大量疑点；未验证真实节省工时。
 
-仅静态 PNG，可选人工父区和内容例外；不支持网址、浏览器采集、真实 OCR、CSS 或 Token 证明、自动改码、联网模型。实测 macOS arm64、Node 24.18.0、npm 11.16.0。声明 Node ≥22，仅上述环境有运行记录。未验证其他宿主自动触发。
+静态双图路径仅支持 PNG，可选人工父区和内容例外；不支持用户网址、任意浏览器采集、真实 OCR、CSS 或 Token 证明、自动改码、联网模型。实测 macOS arm64、Node 24.18.0、npm 11.16.0。声明 Node ≥22，仅上述环境有运行记录。未验证其他宿主自动触发。
 
 独立检测内核 0.1.0-local.2（context-v2） 支持部分有曲边的胶囊控件。仅支持单一连通实色部分少于 131072 px 的胶囊；更大的色域不作曲边判定，需分区复核。端点位移已单列且精确解释的间距保留原数。独立纹理锚点只提供搜索原点，坐标不重写；背景复用、卡片换序或内容更换仍可能错配。优先检查位移及宽差，再逐一确认等价关系和剩余去向。可在原命令追加 `--trace local` 输出私有诊断，默认关闭。诊断与图像同级保护。受控场景改善不等于节省工时。
 
 ## 安装或更新
 
-Node.js 22 及以上。在原项目使用即可。下载 [Skill ZIP](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.9/ux-check-v0.1.0-alpha.9.zip) 和 [SHA-256](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.9/ux-check-v0.1.0-alpha.9.zip.sha256)，不要把安装包当作检视素材。以下在下载目录执行，ROOT 设为已有项目的绝对路径。更新前先关闭正在使用旧版的会话，将旧目录 `.agents/skills/ux-check` 移到技能目录外备份。安装拒绝覆盖；回退时移开新版并恢复备份。报告和素材无需移动。
+Node.js 22 及以上。在原项目使用即可。下载 [Skill ZIP](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.10/ux-check-v0.1.0-alpha.10.zip) 和 [SHA-256](https://github.com/mingzhenglei5-create/UX-CHECK/releases/download/v0.1.0-alpha.10/ux-check-v0.1.0-alpha.10.zip.sha256)，不要把安装包当作检视素材。以下在下载目录执行，ROOT 设为已有项目的绝对路径。更新前先关闭正在使用旧版的会话，将旧目录 `.agents/skills/ux-check` 移到技能目录外备份。安装拒绝覆盖；回退时移开新版并恢复备份。报告和素材无需移动。
 
 ```sh
 (
   set -eu
   : "${ROOT:?请先设置 ROOT 为项目绝对路径}"
-  shasum -a 256 -c ux-check-v0.1.0-alpha.9.zip.sha256
+  shasum -a 256 -c ux-check-v0.1.0-alpha.10.zip.sha256
   SRC="$(mktemp -d)"
-  unzip -q ux-check-v0.1.0-alpha.9.zip -d "$SRC"
+  unzip -q ux-check-v0.1.0-alpha.10.zip -d "$SRC"
   node "$SRC/ux-check/scripts/copy.mjs" "$ROOT"
   cd "$ROOT/.agents/skills/ux-check"
   npm ci --ignore-scripts --no-audit --no-fund
@@ -103,3 +105,5 @@ R4：仅限内置原创离线样本。新增已批准 JSON 规则、12 组视口
 见[运行步骤](references/runtime.md)。
 
 R5：纯文本与 Markdown 模板逐行候选、摘要绑定确认、ready / sale 独立矩阵、行高、字距、行数、左边缘、等值圆角与 CSS 单项字体栈。仅内置样本；实际字体回退、外部网址与业务效果未验证。
+
+文档识别和本地有限检视：中文 TXT、Markdown 与结构化条款，已核映射的独立实色矩形几何。修复复核状态筛选，补充运行图缩放与标注。未开放真实网站及本地预览。

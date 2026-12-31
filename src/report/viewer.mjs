@@ -66,6 +66,7 @@ export function viewer(replayJournal,source,initial){
  })
  function counts(){
   send.textContent='导出已确认（'+selection.size+'）';send.disabled=!selection.size
+  $('incomplete').textContent='未完或异常 '+rows.filter(r=>!r.dual||r.limited||!r.registered||r.unread.length||r.issues.some(x=>status(x)==='需补信息')).length+' 页'
   for(const state of ['待核','需补信息'])$(state).textContent=state+' '+[...targets.values()].filter(t=>t.state===state).length
   for(const [i,r] of rows.entries())if(r.dual){
    const n=r.issues.filter(x=>status(x)==='待核').length
@@ -125,10 +126,10 @@ export function viewer(replayJournal,source,initial){
    if(small.matches)grid.classList.add('browse')
   }
   const prop=select(filters,'属性',['全部属性',...issues.map(x=>x.property)],s.prop,v=>filter('prop',v))
-  const state=select(filters,'状态',['全部状态',...issues.map(status)],s.state,v=>filter('state',v))
+  const state=select(filters,'状态',['全部状态',...issues.map(status),s.state],s.state,v=>filter('state',v))
   btn(filters,'清除',()=>{s.prop=prop.value='全部属性';filter('state',state.value='全部状态')})
   function draw(){
-   const items=issues.filter(x=>(s.prop==='全部属性'||s.prop===x.property)&&(s.state==='全部状态'||s.state===x.state))
+   const items=issues.filter(x=>(s.prop==='全部属性'||s.prop===x.property)&&(s.state==='全部状态'||s.state===status(x)))
    list.replaceChildren();right.replaceChildren()
    count.textContent='问题清单 · '+items.length+' / '+issues.length
    const buttons=[]
@@ -145,6 +146,7 @@ export function viewer(replayJournal,source,initial){
     btn(bar,'上一项',()=>next(j-1)).disabled=!j
     btn(bar,'下一项',()=>next(j+1)).disabled=j===items.length-1
     const title=el(right,'h2',x.component+' · '+x.property);title.id='heading';title.tabIndex=-1
+    if(row.local)el(right,'small',x.basis)
     el(right,'p',x.summary,'lead')
     el(right,'p',[x.impact,x.action].filter(Boolean).join(' '))
     if(small.matches&&document.activeElement===b)back.focus()
@@ -191,20 +193,16 @@ export function viewer(replayJournal,source,initial){
   if(row.runtime){
    const r=x.result,old=row.comparisons?.[x.id]
    if(old)el(parent,'strong',old.status)
-   if(r)el(parent,'p',[r.section,r.quote].filter(Boolean).join(' · '))
-   const strip=el(parent,'div','','strip')
-   for(const [title,url] of [['修前',old?.before],['实景',row.image]])if(url){
-    const fig=el(strip,'div')
-    link(fig,url,title)
-    const pane=el(fig,'div')
-    pane.style.position='relative'
-    const img=el(pane,'img','','ref');img.src=url;img.alt=title
-    if(title==='实景'&&r?.box){
-     const mark=el(pane,'div','','mark')
-     img.onload=()=>r.box.forEach((n,i)=>mark.style[['left','top','width','height'][i]]=n*row.dpr*100/(i%2?img.naturalHeight:img.naturalWidth)+'%')
-    }
-   }
-   return
+   if(r&&!row.local)el(parent,'p',[r.section,r.quote].filter(Boolean).join(' · '))
+   if(!row.image)return
+   const rect=[0,0,...row.size]
+   const box=r?.box?.map(n=>n*row.dpr)
+   const files={actual:row.image}
+   if(old?.before)files.design=old.before
+   const proof={id:'view',files,actual:rect,design:rect}
+   return compare(parent,{actual:box,design:old?.box?.map(n=>n*row.dpr)},{
+    registered:true,inputs:{design:{}},proofs:[proof],overview:['view'],prefix:'',single:!files.design,history:!!files.design
+   },number)
   }
   const find=id=>row.proofs.find(p=>p.id===id)
   const p=find(x.context)||find(row.overview[0])||find(x.evidenceIds?.[0])
@@ -239,7 +237,8 @@ export function viewer(replayJournal,source,initial){
   }
   btn(bar,'缩小',()=>zoom(.5));btn(bar,'放大',()=>zoom(2))
   btn(bar,'复位',()=>{Object.assign(active(),{zoom:1,x:0,y:0});paint()})
-  select(bar,'视图',['并排','设计稿','开发截图',...(p.files.diff?['差异图']:[])],mode,v=>{mode=v;mount()})
+  const labels=row.history?{design:'修前',actual:'修后'}:row.single?{actual:'开发截图'}:{design:'设计稿',actual:'开发截图',diff:'差异图'}
+  if(!row.single)select(bar,'视图',['并排',labels.design,labels.actual,...(p.files.diff?['差异图']:[])],mode,v=>{mode=v;mount()})
   const strip=el(parent,'div','','strip');strip.tabIndex=0;strip.setAttribute('aria-label','对照图')
   let panes=[],ratio=1,drag
   function paint(){
@@ -255,14 +254,14 @@ export function viewer(replayJournal,source,initial){
    }
    for(const {img,mark,k} of panes){
     place(img,p[k]||p.design)
-    const target=x[k]||x.actual
+    const target=row.history?x[k]:x[k]||x.actual
     mark.hidden=!markers||!target
     if(!mark.hidden)place(mark,target)
    }
   }
   function mount(){
    strip.replaceChildren();panes=[]
-   for(const [k,label] of Object.entries({design:'设计稿',actual:'开发截图',diff:'差异图'})){
+   for(const [k,label] of Object.entries(labels)){
     if(mode==='并排'?k==='diff':mode!==label)continue
     const fig=el(strip,'div');el(fig,'h3',label)
     const node=el(fig,'div','','pane'),img=el(node,'img'),mark=el(node,'div','','mark')

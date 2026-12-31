@@ -52,7 +52,7 @@ try{
     if(t?.state==='已确认问题'){
      const status=!comparable?'范围改变，需补信息':x.region==='符合'?'实测已回到范围 · 待确认':x.region==='违反'?'仍违反':'无法判断'
      before='before-'+row.run+'.png'
-     items.push({id:x.id,status,before})
+     items.push({id:x.id,status,before,box:t.x.actual})
     }else if(x.region==='违反')items.push({id:x.id,status:comparable&&t?.x.region==='符合'?'新增变化':'本轮发现'})
    }
    if(before)save(tmp+'/'+before,images.get(row.run))
